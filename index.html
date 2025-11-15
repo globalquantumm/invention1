@@ -1,0 +1,251 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Live Price Drop Auction</title>
+    
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Roboto:wght@300;400;700&family=MuseoModerno:wght@600&display=swap" rel="stylesheet">
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        /* --- 모바일 기본 스타일 --- */
+        body {
+            font-family: 'Roboto', sans-serif;
+            background-color: #111;
+            /* 모바일에서는 스크롤 허용 */
+            overflow: auto; 
+            margin: 0;
+            padding: 0;
+        }
+
+        /* MSL 로고 폰트 */
+        .font-msl {
+            font-family: 'MuseoModerno', sans-serif;
+            font-weight: 600;
+        }
+
+        /* 모바일에서는 16:9 비율을 강제하지 않음 */
+        .aspect-16-9 {
+            position: relative;
+            width: 100%;
+            margin: auto;
+        }
+
+        /* 모바일에서는 일반적인 flex-column으로 작동 */
+        .content-wrapper {
+            position: relative;
+            width: 100%;
+            min-height: 100vh; /* 모바일에서 최소 화면 높이 보장 */
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            /* 모바일에서는 위에서부터 정렬 (깨짐 방지) */
+            justify-content: flex-start; 
+            background: linear-gradient(135deg, #3a0099, #2b007a, #0d004d);
+            color: white;
+            /* 모바일용 패딩 (vh 사용으로 높이 기반 여백) */
+            padding: 15vh 8vw; 
+            box-sizing: border-box; /* 패딩이 너비/높이에 포함되도록 */
+        }
+
+        /* [수정] 저작권 및 버튼의 기본값 (모바일) -> 이제 데스크탑에서도 이 스타일을 사용! */
+        .copyright-text, #playButton {
+            position: relative; /* 모바일/데스크탑 모두 일반 흐름에 따름 */
+            bottom: auto;
+            right: auto;
+            top: auto;
+            margin-top: 2rem; /* 다른 요소들과의 간격 */
+        }
+        
+        .copyright-text {
+            font-size: 0.75rem; /* 12px */
+            color: #9ca3af; /* gray-400 */
+            text-align: center;
+            order: 99; /* 버튼보다 뒤에 오도록 */
+        }
+        
+        #playButton {
+            order: 98; /* 저작권 텍스트보다 앞에 오도록 */
+        }
+
+        /* --- '완벽'했던 데스크탑/태블릿 (768px 이상) --- */
+        @media (min-width: 768px) {
+            body {
+                /* 데스크탑에서는 스크롤바 숨김 */
+                overflow: hidden;
+                display: flex;
+                align-items: center;
+                justify-content: center;
+                min-height: 100vh;
+            }
+
+            .aspect-16-9 {
+                /* '가로로 꽉 차는' 16:9 비율 (고전 방식) */
+                position: relative; 
+                width: 100%;
+                padding-bottom: 56.25%; /* 9 / 16 = 0.5625 (16:9 비율) */
+                height: 0; 
+                overflow: hidden; /* [중요] 비율 밖은 숨김 */
+                max-width: 1920px; 
+                margin: auto; 
+            }
+
+            .content-wrapper {
+                /* 16:9 컨테이너 내부에 절대 위치로 채우기 */
+                position: absolute;
+                top: 0;
+                left: 0;
+                right: 0;
+                bottom: 0;
+                justify-content: center; /* 데스크탑에서는 중앙 정렬 */
+                padding: 4vw; /* 원본 여백 */
+                min-height: auto; /* 최소 높이 제한 해제 */
+            }
+            
+            /* [수정] 데스크탑에서 버튼과 저작권의 absolute 속성 제거 */
+            .copyright-text {
+                /* position: absolute; */ /* <- 제거 */
+                /* bottom: 1.5rem; */ /* <- 제거 */
+                font-size: 0.75rem;
+                margin-top: 2rem; /* 모바일과 동일하게 여백 적용 */
+            }
+
+            #playButton {
+                /* position: absolute; */ /* <- 제거 */
+                /* top: 1.5rem; */ /* <- 제거 */
+                /* right: 1.5rem; */ /* <- 제거 */
+                margin-top: 3rem; /* MSL 로고와 여유 간격 */
+                margin-bottom: -1rem; /* 카피라이트와의 간격 좁히기 */
+            }
+        }
+    </style>
+</head>
+
+<body class="bg-black">
+
+    <div class="aspect-16-9">
+        
+        <div class="content-wrapper">
+
+            <h1 class="text-4xl sm:text-5xl md:text-7xl lg:text-8xl font-bold text-center mb-4 leading-tight">
+                The<br class="md:hidden"> 'Non-Zero-Sum'<br>Engine for Commerce
+            </h1>
+            
+            <div class="flex flex-col sm:flex-row gap-4 md:gap-8 my-4 md:my-8 w-full sm:w-auto">
+                
+                <div class="bg-black bg-opacity-80 p-4 rounded-2xl text-center w-full sm:min-w-[200px]">
+                    <div id="start-price" class="text-4xl md:text-5xl font-bold text-white mb-2">
+                        $50.0
+                    </div>
+                    <div class="text-lg text-gray-400">
+                        Starting price
+                    </div>
+                </div>
+
+                <div class="bg-black bg-opacity-80 p-4 rounded-2xl text-center w-full sm:min-w-[200px]">
+                    <div id="participants-count" class="text-4xl md:text-5xl font-bold text-white mb-2">
+                        3,150+
+                    </div>
+                    <div class="text-lg text-gray-400">
+                        Participants
+                    </div>
+                </div>
+
+                <div class="bg-black bg-opacity-80 p-4 rounded-2xl text-center w-full sm:min-w-[200px]">
+                    <div id="current-price" class="text-4xl md:text-5xl font-bold text-pink-500 mb-2">
+                        $4.90
+                    </div>
+                    <div class="text-lg text-gray-400">
+                        Current price
+                    </div>
+                </div>
+            </div>
+
+            <p class="text-xl sm:text-2xl md:text-3xl font-bold text-yellow-400 mb-2">
+                LIVE PRICE DROP AUCTION
+            </p>
+            
+            <p class="text-sm sm:text-base md:text-lg text-gray-200 mb-4 text-center max-w-2xl">
+                The world's first real-time, participant-based commerce protocol.
+            </p>
+
+            <div class="font-msl text-4xl sm:text-5xl mb-4">
+                MSL
+            </div>
+
+            <button id="playButton" class="bg-white text-blue-600 font-semibold py-2 px-4 rounded-lg shadow-md hover:bg-gray-200 focus:outline-none focus:ring-2 focus:ring-blue-500 focus:ring-opacity-75 transition-all">
+                Play Again
+            </button>
+
+            <p class="copyright-text">
+                Confidential & Proprietary. Copyright © 2024 KIM TAEIL. All Rights Reserved.
+            </EOD>
+        </div>
+    </div>
+
+    <script>
+        // 숫자 애니메이션을 위한 헬퍼 함수
+        function animateValue(obj, start, end, duration) {
+            let startTimestamp = null;
+            const step = (timestamp) => {
+                if (!startTimestamp) startTimestamp = timestamp;
+                const progress = Math.min((timestamp - startTimestamp) / duration, 1);
+                
+                let currentValue = start + (end - start) * progress;
+                
+                // Participants (정수)
+                if (obj.id === 'participants-count') {
+                    obj.innerHTML = Math.floor(currentValue).toLocaleString();
+                    if (progress === 1) {
+                        // 속도 느리게 (3150+)
+                        obj.innerHTML = "3,150+";
+                    }
+                } 
+                // Current price (소수점 둘째 자리)
+                else if (obj.id === 'current-price') {
+                    obj.innerHTML = `$${currentValue.toFixed(2)}`;
+                }
+                
+                if (progress < 1) {
+                    window.requestAnimationFrame(step);
+                }
+            };
+            window.requestAnimationFrame(step);
+        }
+
+        const playButton = document.getElementById('playButton');
+        const participantsElement = document.getElementById('participants-count');
+        const priceElement = document.getElementById('current-price');
+        
+        // [수정] 애니메이션이 끝난 상태(3150+, $4.90)로 시작
+        participantsElement.innerHTML = "3,150+";
+        priceElement.innerHTML = "$4.90";
+
+        playButton.addEventListener('click', () => {
+            playButton.disabled = true;
+            // 영문
+            playButton.textContent = 'Animating...'; 
+            playButton.classList.add('opacity-50', 'cursor-not-allowed');
+
+            // 초기값으로 리셋
+            participantsElement.innerHTML = "2,789";
+            priceElement.innerHTML = "$6.79";
+
+            // 5초(5000ms) 동안 애니메이션 실행 (느려진 버전)
+            animateValue(participantsElement, 2789, 3150, 5000); // 2,789에서 3,150+로
+            animateValue(priceElement, 6.79, 4.90, 5000);   // $6.79에서 $4.90으로
+
+            // 5초 후 버튼 다시 활성화
+            setTimeout(() => {
+                playButton.disabled = false;
+                // 영문
+                playButton.textContent = 'Play Again'; 
+                playButton.classList.remove('opacity-50', 'cursor-not-allowed');
+            }, 5000);
+        });
+    </script>
+
+</body>
+</html>
